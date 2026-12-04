@@ -53,9 +53,12 @@ For each bread and date, reconstructed sales satisfy
 S_{b,t}=Q_{b,t}-W_{b,t},
 \]
 where $Q_{b,t}$ is the delivered quantity and $W_{b,t}$ is recorded waste. The
-program verifies unique bread-date keys, correct weekday labels, nonnegative
-quantities, a complete three-bread panel, constant historical orders and costs by
-bread, and the accounting identity above. All checks pass.
+program validates the dataset by checking that the supplied file is complete and
+internally consistent before fitting the model. It verifies 245 dates and 735
+bread-day rows, exactly one row per bread and date, correct weekday labels,
+nonnegative quantities and costs, waste no greater than the quantity ordered,
+constant historical orders and costs by bread, and the accounting identity above.
+All checks pass.
 
 \section{Censored-Poisson Estimation}
 
