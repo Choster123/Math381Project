@@ -1,4 +1,4 @@
-"""Independent checks for the Draft 2 Pasta & Co. analysis."""
+"""Independent checks for the Pasta & Co. analysis."""
 
 from __future__ import annotations
 

@@ -1,6 +1,6 @@
-# Pasta & Co. — Draft 2 verification package
+# Pasta & Co. verification package
 
-This folder contains the December paper, the 245-date historical CSV, a reproducible implementation of the censored-Poisson model, independent tests, generated results, and the Draft 2 computational appendix.
+This folder contains the December paper, the 245-date historical CSV, a reproducible implementation of the censored-Poisson model, independent tests, generated results, and the computational appendix.
 
 ## Run the analysis
 
@@ -18,6 +18,6 @@ The first command regenerates every CSV in `results/`. The second checks the dat
 ```powershell
 python appendix/render_tables.py
 Set-Location appendix
-pdflatex -interaction=nonstopmode pasta_co_computational_appendix_draft_2.tex
-pdflatex -interaction=nonstopmode pasta_co_computational_appendix_draft_2.tex
+pdflatex -interaction=nonstopmode pasta_co_computational_appendix.tex
+pdflatex -interaction=nonstopmode pasta_co_computational_appendix.tex
 ```

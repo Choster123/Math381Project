@@ -1,4 +1,4 @@
-"""Core analysis and verification routines for the Pasta & Co. Draft 2 appendix."""
+"""Core analysis and verification routines for the Pasta & Co. appendix."""
 
 from __future__ import annotations
 

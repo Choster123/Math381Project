@@ -1,4 +1,4 @@
-"""Run the complete Draft 2 model, validation, simulation, and paper audit."""
+"""Run the complete model, validation, simulation, and paper audit."""
 
 from __future__ import annotations
 
@@ -74,7 +74,7 @@ def run(n_weeks: int = 20_000, seed: int = 3812026) -> None:
         json.dumps(metadata, indent=2) + "\n", encoding="utf-8"
     )
 
-    print("Draft 2 verification complete")
+    print("Verification complete")
     print(json.dumps(metadata, indent=2))
     print("\nPooled demand estimates:")
     print(
