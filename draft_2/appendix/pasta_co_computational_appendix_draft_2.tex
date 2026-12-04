@@ -1,0 +1,159 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\lstdefinestyle{code}{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  columns=fullflexible,
+  frame=single,
+  numbers=left,
+  numberstyle=\scriptsize\color{gray},
+  showstringspaces=false,
+  tabsize=4
+}
+
+\title{Computational Appendix---Draft 2\\
+Balancing Bread Waste and Product Availability Under Uncertain Demand}
+\author{Elisa Regueros \and Chandler Olson}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\section{Purpose and Reproducibility}
+
+This appendix documents the data checks, censored-Poisson estimation, chronological
+validation, ordering calculations, Monte Carlo comparison, and sensitivity analysis
+supporting the Pasta \& Co. project. All reported results use
+\path{data/pasta_eight_months.csv}, which contains 245 dates and 735 bread-day
+observations from April 1 through December 1, 2026.
+
+The analysis is reproduced from the \path{draft_2} directory with
+\begin{verbatim}
+python run_verification.py
+python -m unittest discover -s tests -v
+python appendix/render_tables.py
+\end{verbatim}
+The verified environment used Python 3.14.2, NumPy 2.5.4, pandas 3.1.1, and
+SciPy 1.18.1. The random seed is 3812026. Complete machine-readable results are
+written to the \path{results} directory.
+
+\section{Data Construction and Checks}
+
+For each bread and date, reconstructed sales satisfy
+\[
+S_{b,t}=Q_{b,t}-W_{b,t},
+\]
+where $Q_{b,t}$ is the delivered quantity and $W_{b,t}$ is recorded waste. The
+program verifies unique bread-date keys, correct weekday labels, nonnegative
+quantities, a complete three-bread panel, constant historical orders and costs by
+bread, and the accounting identity above. All checks pass.
+
+\section{Censored-Poisson Estimation}
+
+When waste remains, demand is observed exactly as reconstructed sales. When waste
+is zero, the observation is right-censored at the delivered quantity. For a group
+$g$, the likelihood is
+\[
+L_g(\lambda)=
+\prod_{t\in U_g}P_{\lambda}(D=S_{b,t})
+\prod_{t\in C_g}P_{\lambda}(D\ge Q_{b,t}),
+\]
+where $U_g$ contains uncensored observations and $C_g$ contains sellouts. The code
+minimizes the negative log-likelihood numerically. It fits three pooled models and
+twenty-one bread-weekday models.
+
+Dates are split chronologically. The first 171 dates form the training set and the
+last 74 dates form the held-out set, beginning September 19, 2026. Validation uses
+only the observed event: an exact sales count on a leftover day or the probability
+of demand reaching the historical order on a sellout day. Table~\ref{tab:validation}
+reports the mean held-out log scores and sellout predictions.
+
+\section{Ordering Rules}
+
+For service target $\alpha$, the selected order is the smallest nonnegative integer
+that satisfies
+\[
+Q_g^*(\alpha)=\min\{q\in\mathbb Z_{\ge0}:P_{\widehat\lambda_g}(D\le q)\ge\alpha\}.
+\]
+This is optimal for expected-waste minimization because expected leftovers cannot
+decrease as the order quantity increases. Fixed schedules use pooled bread models;
+weekday schedules use the corresponding bread-weekday models. The program checks
+that every chosen quantity is feasible and that the next smaller integer is not.
+
+\section{Policy Evaluation}
+
+The Monte Carlo experiment generates 20,000 complete weeks from the fitted weekday
+distributions. Current, fixed, and weekday policies face the same generated demand
+outcomes. For each policy the program records weekly waste, unmet demand, the cycle
+service level, fill rate, and wholesale waste cost.
+
+As an independent numerical check, the program also calculates exact Poisson
+expectations. For order $q$ and mean $\lambda$,
+\begin{align*}
+E[(q-D)^+]&=qF_\lambda(q-1)-\lambda F_\lambda(q-2),\\
+E[(D-q)^+]&=\lambda\{1-F_\lambda(q-1)\}-q\{1-F_\lambda(q)\}.
+\end{align*}
+All Monte Carlo estimates fall within four simulation standard errors of these
+closed-form expectations.
+
+Under the 245-date analysis, the pooled held-out log score is higher for all three
+breads than the weekday log score. At the 80\% target, the fixed policy has lower
+expected waste than the weekday policy, while the weekday policy provides higher
+service and less unmet demand. This trade-off persists across the reported service
+targets.
+
+\section{Bootstrap Sensitivity}
+
+For each bread, the program draws 200 training samples with replacement, refits the
+pooled censored-Poisson model, and records the 2.5th and 97.5th percentiles. It then
+converts the parameter endpoints into service-level orders. Table~\ref{tab:sensitivity}
+shows that whole-number recommendations can move when the fitted mean crosses a
+Poisson quantile threshold.
+
+\clearpage
+\section{Verified Numerical Outputs}
+
+The following tables are generated directly from the machine-readable result files
+by \path{appendix/render_tables.py}.
+
+\input{generated_tables.tex}
+
+\clearpage
+\section{Independent Tests}
+
+The automated test suite verifies:
+\begin{enumerate}
+  \item the 245-date, 735-row panel and historical waste totals;
+  \item the 171/74 chronological split and absence of date leakage;
+  \item finite, positive pooled and weekday demand estimates;
+  \item minimal feasibility of every service-level order;
+  \item closed-form waste and unmet-demand formulas by direct probability summation;
+  \item agreement between Monte Carlo and analytic policy expectations; and
+  \item the reported bread-specific and total historical waste counts.
+\end{enumerate}
+All seven tests pass.
+
+\section{Source Files}
+
+\begin{tabular}{@{}ll@{}}
+\toprule
+File & Purpose\\
+\midrule
+\path{src/pasta_analysis.py} & Estimation, schedules, validation, simulation, sensitivity\\
+\path{run_verification.py} & Reproducible analysis and result generation\\
+\path{tests/test_pasta_analysis.py} & Independent automated checks\\
+\path{appendix/render_tables.py} & Generates appendix tables from result CSVs\\
+\path{results/*.csv} & Exact machine-readable outputs\\
+\bottomrule
+\end{tabular}
+
+\end{document}

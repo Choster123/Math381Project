@@ -1,0 +1,12 @@
+metric,value
+source_file,pasta_eight_months.csv
+first_date,2026-04-01
+last_date,2026-12-01
+unique_dates,245
+bread_day_rows,735
+bread_types,3
+duplicate_date_bread_rows,0
+missing_required_values,0
+accounting_identity_violations,0
+weekday_label_violations,0
+total_recorded_waste,472

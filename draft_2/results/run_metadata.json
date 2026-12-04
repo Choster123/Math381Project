@@ -1,0 +1,13 @@
+{
+  "data_file": "data\\pasta_eight_months.csv",
+  "unique_dates": 245,
+  "bread_day_rows": 735,
+  "first_date": "2026-04-01",
+  "last_date": "2026-12-01",
+  "train_dates": 171,
+  "test_dates": 74,
+  "test_start": "2026-09-19",
+  "simulation_weeks": 20000,
+  "random_seed": 3812026,
+  "bootstrap_resamples": 200
+}
