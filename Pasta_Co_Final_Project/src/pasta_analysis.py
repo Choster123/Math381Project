@@ -426,7 +426,7 @@ def paper_claim_verification(
     sensitivity: pd.DataFrame,
     df: pd.DataFrame,
 ) -> pd.DataFrame:
-    """Compare the December PDF's numeric claims with the current CSV analysis."""
+    """Compare the corrected paper's numeric claims with the current CSV analysis."""
     rows: list[dict[str, object]] = []
 
     def add(
@@ -457,12 +457,12 @@ def paper_claim_verification(
     for bread, paper_value in {"Rustic": 153, "Demi": 239, "Como": 80}.items():
         add("5.1", f"{bread} waste", paper_value, int(df.loc[df["bread"] == bread, "waste"].sum()))
 
-    add("4.2", "training dates", 128, train["date"].nunique())
-    add("4.2", "test dates", 55, test["date"].nunique())
-    add("4.2", "test bread-day observations", 165, len(test))
+    add("4.2", "training dates", 171, train["date"].nunique())
+    add("4.2", "test dates", 74, test["date"].nunique())
+    add("4.2", "test bread-day observations", 222, len(test))
 
-    paper_lambdas = {"Rustic": 3.106, "Demi": 8.348, "Como": 1.002}
-    paper_fixed = {"Rustic": 5, "Demi": 11, "Como": 2}
+    paper_lambdas = {"Rustic": 3.055, "Demi": 8.440, "Como": 1.031}
+    paper_fixed = {"Rustic": 4, "Demi": 11, "Como": 2}
     selected_80 = schedules[schedules["service_target"] == 0.80]
     for bread in BREADS:
         add("Table 3", f"{bread} pooled lambda", paper_lambdas[bread], fits.pooled[bread], tolerance=0.0005)
@@ -470,9 +470,9 @@ def paper_claim_verification(
         add("Table 3", f"{bread} fixed 80% order", paper_fixed[bread], computed_order)
 
     paper_validation = {
-        "Rustic": (69.1, 60.0, -0.997, -0.910),
-        "Demi": (65.5, 59.4, -1.199, -1.160),
-        "Como": (72.7, 63.3, -0.606, -0.559),
+        "Rustic": (71.6, 58.9, -0.997, -1.030),
+        "Demi": (63.5, 60.7, -1.439, -1.465),
+        "Como": (74.3, 64.3, -0.593, -0.681),
     }
     for bread, expected in paper_validation.items():
         row = validation[validation["bread"] == bread].iloc[0]
@@ -488,9 +488,9 @@ def paper_claim_verification(
             add("Table 4", f"{bread} {label}", paper_value, computed_value, tolerance)
 
     paper_schedule = {
-        "Rustic": dict(zip(WEEKDAYS, (5, 5, 3, 6, 5, 4, 5))),
+        "Rustic": dict(zip(WEEKDAYS, (5, 5, 3, 6, 6, 4, 4))),
         "Demi": dict(zip(WEEKDAYS, (10, 11, 11, 12, 11, 12, 9))),
-        "Como": dict(zip(WEEKDAYS, (1, 1, 2, 2, 3, 2, 1))),
+        "Como": dict(zip(WEEKDAYS, (1, 1, 3, 3, 3, 2, 2))),
     }
     for bread in BREADS:
         for day in WEEKDAYS:
@@ -503,15 +503,15 @@ def paper_claim_verification(
             add("Table 5", f"{bread} {day} 80% order", paper_schedule[bread][day], computed_order)
 
     paper_simulation = {
-        (0.80, "Current"): (13.86, 19.20, 61.1, 78.5, 26.54),
-        (0.80, "Fixed"): (41.98, 5.32, 86.9, 94.0, 80.46),
-        (0.80, "Weekday"): (37.08, 5.42, 85.8, 93.9, 68.08),
-        (0.90, "Current"): (13.86, 19.20, 61.1, 78.5, 26.54),
-        (0.90, "Fixed"): (47.90, 4.24, 88.8, 95.3, 86.20),
-        (0.90, "Weekday"): (55.98, 2.32, 93.7, 97.4, 108.36),
-        (0.95, "Current"): (13.86, 19.20, 61.1, 78.5, 26.54),
-        (0.95, "Fixed"): (66.56, 1.90, 94.9, 97.9, 129.00),
-        (0.95, "Weekday"): (70.81, 1.15, 96.6, 98.7, 132.10),
+        (0.80, "Current"): (13.7, 19.8, 60.3, 78.0, 26.6),
+        (0.80, "Fixed"): (36.2, 7.3, 82.5, 91.9, 66.7),
+        (0.80, "Weekday"): (39.0, 5.1, 87.1, 94.3, 75.6),
+        (0.90, "Current"): (13.7, 19.8, 60.3, 78.0, 26.6),
+        (0.90, "Fixed"): (47.5, 4.5, 88.2, 95.0, 85.7),
+        (0.90, "Weekday"): (53.5, 2.6, 92.8, 97.1, 100.5),
+        (0.95, "Current"): (13.7, 19.8, 60.3, 78.0, 26.6),
+        (0.95, "Fixed"): (66.0, 2.1, 94.5, 97.7, 128.0),
+        (0.95, "Weekday"): (73.9, 1.0, 97.2, 98.9, 143.9),
     }
     metric_specs = (
         ("avg_weekly_waste", "waste/wk"),
@@ -532,9 +532,9 @@ def paper_claim_verification(
                 note="Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.")
 
     paper_sensitivity = {
-        "Rustic": (3.106, 2.836, 3.512, 4, 5),
-        "Demi": (8.348, 7.794, 8.884, 10, 11),
-        "Como": (1.002, 0.774, 1.241, 1, 2),
+        "Rustic": (3.055, 2.786, 3.384, 4, 5),
+        "Demi": (8.440, 7.927, 8.928, 10, 11),
+        "Como": (1.031, 0.851, 1.250, 2, 2),
     }
     for bread, expected in paper_sensitivity.items():
         row = sensitivity[(sensitivity["bread"] == bread) & np.isclose(sensitivity["service_target"], 0.80)].iloc[0]

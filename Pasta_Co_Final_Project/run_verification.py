@@ -20,6 +20,7 @@ from pasta_analysis import (  # noqa: E402
     load_and_validate_dataset,
     monte_carlo_policy_comparison,
     order_schedules,
+    paper_claim_verification,
     validation_table,
     waste_summary_tables,
 )
@@ -43,6 +44,9 @@ def run(n_weeks: int = 20_000, seed: int = 3812026) -> None:
     )
     sensitivity = bootstrap_sensitivity(train, fits, n_resamples=200, seed=seed)
     by_bread, by_weekday = waste_summary_tables(df)
+    paper_audit = paper_claim_verification(
+        audit, train, test, fits, validation, schedules, simulation, sensitivity, df
+    )
     outputs = {
         "dataset_audit.csv": audit,
         "waste_by_bread.csv": by_bread,
@@ -53,6 +57,7 @@ def run(n_weeks: int = 20_000, seed: int = 3812026) -> None:
         "analytic_policy_comparison.csv": analytic,
         "monte_carlo_policy_comparison.csv": simulation,
         "bootstrap_sensitivity.csv": sensitivity,
+        "paper_claims_audit.csv": paper_audit,
     }
     for filename, table in outputs.items():
         table.to_csv(results_dir / filename, index=False)

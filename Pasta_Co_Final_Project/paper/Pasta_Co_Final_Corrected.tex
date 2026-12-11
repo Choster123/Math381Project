@@ -1,0 +1,434 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../assets/}}
+
+\setlist[enumerate]{leftmargin=*,itemsep=3pt,topsep=4pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\emergencystretch}{2em}
+
+\title{\textbf{Balancing Bread Waste and Product Availability Under Uncertain Demand}\\
+\large A Service-Level-Constrained Newsvendor Model for Pasta \& Co.}
+\author{Elisa Regueros \and Chandler Olson}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Pasta \& Co. must balance the cost of unsold bread against the risk of running out before customers have finished shopping. We developed a service-level-constrained newsvendor model for three bread types and compared the current ordering schedule with optimized fixed and weekday-specific schedules. Our objective is to minimize expected waste while maintaining an 80\%, 90\%, or 95\% probability of meeting all daily demand. We estimate demand using a Poisson model that accounts for possible unobserved demand on sold-out days. The current ordering strategy produces less waste but does not provide the required level of product availability. Both optimized strategies improve availability at the cost of increased waste. Among the optimized strategies at the 80\% service level, fixed ordering produces less waste, while weekday-specific ordering provides higher service and leaves less demand unmet.
+\end{abstract}
+
+\section{Problem Description}
+
+Pasta \& Co. is a locally owned and operated specialty shop in University Village. Alongside a wide selection of grocery items, the deli offers freshly prepared pastas, salads, entrées, and ready-to-eat meals. As our community partner, Pasta \& Co. has given us the opportunity to investigate a practical challenge in its daily operations: reducing food waste while maintaining product availability for customers. The store receives daily bread deliveries from Grand Central Bakery, including focaccia, Como loaves, Rustic Baguettes, Demi Baguettes, and hoagie rolls. While leftover focaccia and hoagie rolls can be repurposed into croutons, unsold baguettes and Como bread are discarded at the end of each day. This creates an opportunity to improve ordering decisions in a way that benefits both the business and its customers.
+
+Currently, the store's manager places bread orders one week in advance, using fixed daily quantities determined primarily through experience. Although this strategy is relatively effective, historical waste records show that the amount of bread wasted differs throughout the week. For example, our preliminary analysis of the September 13--October 13, 2026 waste log found that Wednesdays averaged approximately 4.75 wasted units across the three products, while Saturdays averaged only 0.5 units. These differences suggest that adjusting inventory levels by weekday may reduce waste while maintaining sufficient stock.
+
+Minimizing waste is not Pasta \& Co.'s only consideration. If the store simply ordered fewer units every day, it would likely waste less bread, but customers would also be unable to purchase the bread they wanted. Therefore, our model must account for both waste and customer demand. Estimating demand from the available historical records presents an additional challenge. While the waste logs allow us to determine how much bread was sold, they do not reveal whether additional customers wanted to purchase a product after it sold out. On sell-out days, the waste logs therefore only provide a lower bound for what customer demand might have been. This problem, known as censored demand, requires careful treatment of the historical data to avoid oversimplifying and underestimating demand, and thus recommending ordering strategies that are too low.
+
+\noindent\textbf{Project goal.} We compare three strategies: current orders, optimized fixed quantities for each bread type, and optimized quantities that vary by weekday. We evaluate 80\%, 90\%, and 95\% cycle service-level requirements and compare the results to examine the trade-off between reducing waste and ensuring customers can purchase the bread they want.
+
+Our final deliverable will be a set of bread-ordering schedules designed to satisfy the 80\%, 90\%, and 95\% service-level requirements under the estimated demand distributions, supported by a comparison of expected waste, unmet demand, and stockout frequency across the three strategies. We will also evaluate how reliable our demand estimates are, and consider whether the potential benefits of using the day-of-the-week strategy are significant enough to justify the additional time and effort required of the manager.
+
+\section{Data Collection and Assumptions}
+
+\subsection{Waste reports from Pasta \& Co.}
+
+The original waste reports we examined cover two periods: September 13--October 13, 2026, and November 1--December 1, 2026. We transcribed the photographed records and paired them with the daily order quantities confirmed by the manager~\cite{reports}. Wholesale prices from an October 18 supplier invoice allow us to estimate the cost of discarded inventory~\cite{invoice}. Table~\ref{tab:reports} summarizes these observations.
+
+The November--December report contains 25 clearly identified positive-waste entries for the three products, totaling 58 units.
+
+\begin{table}[htbp]
+\centering
+\caption{Initial waste-report observations.}
+\label{tab:reports}
+\begin{tabular}{lrrrr}
+\toprule
+Bread & Original daily order & Cost per unit & Sep--Oct waste & Nov--Dec waste \\
+\midrule
+Rustic Baguette & 3 & \$2.49 & 32 & 12 \\
+Demi Baguette & 8 & \$0.97 & 35 & 39 \\
+Como Loaf & 1 & \$3.45 & 11 & 7 \\
+\midrule
+Total & 12 & & 78 & 58 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For all dates, we assume that if a bread has no recorded waste, the store sold all units of that bread that day.
+
+If $b$ refers to a bread type and $t$ refers to a date on the waste log, the number of units sold is defined as
+\begin{equation}
+S_{b,t}=Q_{b,t}-W_{b,t}.
+\label{eq:sales}
+\end{equation}
+Here, $Q_{b,t}$ is the historical quantity ordered on date $t$, $W_{b,t}$ is recorded waste, and $S_{b,t}$ is reconstructed sales. This relationship assumes that all delivered units are accounted for through sales or recorded waste.
+
+\pagebreak
+\subsection{Dataset}
+
+We were able to obtain eight months of daily waste logs, totaling 245 dates and three bread observations per date, or 735 bread-day observations. The continuous daily record runs from April 1, 2026 through December 1, 2026.
+
+\subsection{Simplifying assumptions}
+
+We make the following assumptions to define the scope of our model and establish the conditions under which our optimization is performed.
+
+\begin{enumerate}
+  \item The three bread types are modeled independently. We do not estimate substitution between products when a preferred bread sells out.
+  \item Unsold units are discarded at the end of each day, so inventory does not carry over to the next ordering period.
+  \item Sales equal delivered inventory minus recorded waste. Days with leftovers reveal exact demand; confirmed sellouts provide only a lower bound on demand.
+  \item Orders are nonnegative integers selected before demand is observed. Delivery fees and other operating costs are also excluded from the optimization, although wholesale waste costs will be calculated when comparing the resulting strategies.
+  \item Daily demand follows a Poisson distribution within each modeled group. The fixed strategy uses historical sales and waste records from all seven weekdays to estimate one demand distribution for each bread type, resulting in 3 total distributions. The weekday strategy uses a separate distribution for each bread--weekday group, resulting in $3\times7=21$ total distributions. We assume that historical data patterns are reasonably representative of future demand. This approach is limited in that it may not fully capture variations caused by weather, seasonal trends, or nearby events.
+\end{enumerate}
+
+These assumptions simplify the analysis but may not fully represent seasonal changes, holidays, special events, or shifts in customer preferences.
+
+\section{Mathematical Model}
+
+\subsection{Variables and demand distributions}
+
+We use a variation of the newsvendor model, which determines an inventory quantity before uncertain demand is observed~\cite{choi,huber}. Traditional newsvendor models balance the financial costs of ordering too much against the costs of ordering too little. Our model instead minimizes expected food waste while requiring that customer demand be fully satisfied on an already specified proportion of days.
+
+The indices $b$, $d$, and $t$ refer to bread type, weekday, and historical date, respectively. Table~\ref{tab:variables} defines the principal variables and parameters.
+
+The distinction between $Q_{b,t}$ and $Q_{b,d}$ is important. The index $t$ identifies an order that actually appears in a historical record; the index $d$ identifies an order that our model chooses for a weekday $d$. The fixed decision, $Q_b$, has no weekday index as it is constant across all weekdays.
+\clearpage
+
+\begin{table}[htbp]
+\centering
+\caption{Main variables and parameters.}
+\label{tab:variables}
+\begin{tabular}{@{}lp{0.69\linewidth}@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$Q_{b,t}$ & Quantity of bread $b$ delivered on historical date $t$ \\
+$W_{b,t},S_{b,t}$ & Recorded waste and reconstructed sales on historical date $t$ \\
+$Q_b$ & One fixed daily order for bread type $b$ \\
+$Q_{b,d}$ & Order for bread type $b$ on weekday $d$ \\
+$D_b,D_{b,d}$ & Customer demand in the fixed and weekday-specific models \\
+$\lambda_b,\lambda_{b,d}$ & Average daily demand in the fixed and weekday-specific models \\
+$\alpha$ & Minimum required probability of meeting all daily demand \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We assume customer demand follows a Poisson distribution. We chose this distribution because demand is a nonnegative integer, and the Poisson distribution is commonly used to model the number of events occurring within a fixed time interval, making it suitable for modeling the number of units customers demand throughout a day. Its parameter $\lambda$ represents average demand in units per day. This choice assumes that purchase events occur independently and at a constant average rate within each modeled period, which may not always hold in practice and therefore represents a limitation of our model. Under fixed ordering, we fit one distribution for each bread type using observations from all weekdays:
+\[
+D_b\sim\operatorname{Poisson}(\lambda_b).
+\]
+This produces three pooled demand distributions. Under weekday-specific ordering, we allow mean demand to differ by weekday:
+\[
+D_{b,d}\sim\operatorname{Poisson}(\lambda_{b,d}).
+\]
+There are up to 21 bread--weekday distributions. In either case, the Poisson probability of exactly $k$ units of demand is
+\[
+P_\lambda(D=k)=\frac{e^{-\lambda}\lambda^k}{k!}.
+\]
+Here, $k$ is a nonnegative integer and $\lambda$ is the group's mean demand. An additional advantage of using a probability distribution to model demand is that it allows us to account for possible unmet demand on sold-out days. Rather than assuming that demand equals the number of units sold, the Poisson distribution assigns probabilities to demand exceeding the quantity ordered. This allows us to use censored maximum likelihood estimation to estimate average demand using both days when actual demand can be determined from recorded sales and days when the bread sold out and demand may have been higher than observed sales.
+
+\subsection{Objective function}
+
+Our primary objective is to minimize expected daily waste, measured in units of bread. For bread type $b$ on weekday $d$, the number of units wasted is
+\[
+\max(Q_{b,d}-D_{b,d},0).
+\]
+For example, an order of eight Demi Baguettes produces two wasted units if demand is six. If demand is ten, waste is zero and two units of demand go unmet. The maximum prevents negative waste when demand exceeds stock.
+
+Since future demand is uncertain, we minimize expected waste: the average waste over many possible days, based on our estimated demand distributions. For a given bread type and weekday, the optimization objective is
+\[
+\min_{Q_{b,d}\in\mathbb Z_{\ge0}}\mathbb E[\max(Q_{b,d}-D_{b,d},0)].
+\]
+Expected waste accounts for the probabilities of different demands under the estimated Poisson distribution. For fixed ordering, the same objective uses $Q_b$ and $D_b$ because the order quantity does not depend on weekday. We minimize waste in units and report the associated wholesale cost as a separate comparison measure.
+
+Without an availability constraint, ordering zero units would eliminate waste but leave all demand unmet. We therefore restrict the optimization to orders that satisfy a minimum customer-service level (Section~\ref{sec:service}).
+
+\subsection{Estimating demand when bread sells out}
+
+Estimating demand requires distinguishing two kinds of observations. When leftover bread remains at closing, we assume customers were able to buy all the units they wanted, so demand equals sales:
+\[
+D_{b,t}=S_{b,t}\qquad\text{if }W_{b,t}>0.
+\]
+On a confirmed sold-out day, additional customers may have wanted the product after it became unavailable. We therefore know only that
+\[
+D_{b,t}\ge Q_{b,t}\qquad\text{if }W_{b,t}=0.
+\]
+This is right-censored demand: a stockout identifies only a lower bound rather than the exact demand~\cite{censored}. Our estimation method uses both exact and censored observations instead of treating only the recorded sales as complete demand.
+
+We estimate the Poisson mean using maximum likelihood estimation (MLE). This means estimating the average daily demand, $\lambda$, by finding the value that gives the highest likelihood of observing our historical sales and sellouts. For each group $g$ (a bread type or a bread--weekday combination), let $U_g$ be the dates with leftover bread and $C_g$ be the sellout dates. Assuming independent daily observations within a group, the likelihood of the recorded outcomes is
+\[
+L_g(\lambda)=\prod_{t\in U_g}P_\lambda(D=S_{b,t})
+\prod_{t\in C_g}P_\lambda(D\ge Q_{b,t}).
+\]
+The first product multiplies the probabilities of the exact demand values derived from days with leftovers. The second multiplies the probabilities that demand was at least the available stock on sold-out days. Together, they measure how well a candidate value of $\lambda$ explains the recorded outcomes, without assuming that all sales counts are exact demand.
+
+We choose the value of $\lambda$ that maximizes this likelihood:
+\[
+\widehat\lambda_g=\arg\max_{\lambda\ge0}L_g(\lambda).
+\]
+The estimate $\widehat\lambda_g$ is the fitted average demand for group $g$. We find it numerically in Python; the negative log-likelihood and the numerical method are described in the Computational Appendix.
+
+Estimating demand in this way allows us to evaluate unmet demand. For a given day, unmet demand is calculated as
+\[
+\mathbb E[\max(D_{b,d}-Q_{b,d},0)].
+\]
+Here, the demand and quantity variables are flipped because unmet demand occurs when customer demand exceeds the quantity ordered.
+
+\subsection{Customer-service constraint}
+\label{sec:service}
+
+To limit shortages, we require each optimized order to meet all demand with probability at least $\alpha$. We evaluate three service-level requirements: $\alpha=0.80$, $0.90$, and $0.95$.
+
+For weekday-specific orders, this condition is
+\[
+P_{\widehat\lambda_{b,d}}(D_{b,d}\le Q_{b,d})\ge\alpha,
+\qquad Q_{b,d}\in\mathbb Z_{\ge0}.
+\]
+In words, the probability that demand is less than or equal to the order quantity must be at least $\alpha$. At an 80\% target, the chosen order must meet all demand on at least 80\% of the corresponding weekdays, according to the estimated distribution.
+
+For a fixed daily order, the condition is
+\[
+P_{\widehat\lambda_b}(D_b\le Q_b)\ge\alpha,
+\qquad Q_b\in\mathbb Z_{\ge0}.
+\]
+For fixed ordering, the weekday index $d$ is removed because the strategy uses one order and one demand distribution for each bread across all seven days. Weekday-specific ordering instead allows both the demand estimate and the chosen quantity to change with $d$.
+
+The Poisson distribution provides the probability that an order of $Q$ units will cover demand:
+\[
+P_\lambda(D\le Q)=\sum_{k=0}^{Q}\frac{e^{-\lambda}\lambda^k}{k!}.
+\]
+The expression adds the probabilities of demand being zero, one, two, and so on, up to $Q$. We then choose the smallest whole-number order that meets the service requirement:
+\[
+Q_g^*(\alpha)=\min\{q\in\mathbb Z_{\ge0}:P_{\widehat\lambda_g}(D\le q)\ge\alpha\}.
+\]
+Here, $q$ represents a possible order quantity, $\widehat\lambda_g$ is the estimated average demand for group $g$, and $\alpha$ is the required service level. Then, $Q_g^*(\alpha)$ represents the optimal order quantity for group $g$ at the required service level $\alpha$.
+
+Expected waste cannot decrease as $Q$ increases. The smallest order to satisfy the service constraint is consequently optimal for our waste-minimization objective.
+
+As an illustration, suppose estimated mean demand is $\widehat\lambda\approx8.03$. Ordering nine units covers about 71\% of possible demand outcomes, while ordering ten covers about 81\%. For an 80\% target, the smallest suitable order, and therefore optimal order, is ten.
+
+A cycle service level measures the percentage of days on which all demand is met. It differs from the fill rate, which measures the percentage of total unit demand that is met. We report both to avoid confusing the frequency of shortages with how much demand goes unmet.
+
+\subsection{Three ordering strategies}
+
+We compare three strategies under the same demand outcomes:
+
+\begin{enumerate}
+  \item \textbf{Current ordering.} Keep the manager's original daily quantities: three Rustic, eight Demi, and one Como.
+  \item \textbf{Optimized fixed ordering.} Select one quantity $Q_b$ per bread type, using one Poisson distribution for that bread type's demand across all weekdays.
+  \item \textbf{Optimized weekday ordering.} Select $Q_{b,d}$ separately for each bread type and weekday using the Poisson distribution for that bread's demand on that specific weekday.
+\end{enumerate}
+
+To compare policies, we add expected waste across all three breads and all seven weekdays. We also compare unmet demand, cycle service level, fill rate, and wholesale waste cost. The manager's current orders serve as a baseline and are not assumed to satisfy the optimized service-level constraints.
+
+\section{Computational Solution and Validation}
+
+\subsection{Finding the order quantities}
+
+We implemented the model in Python using pandas, NumPy, and SciPy~\cite{scipy-poisson,scipy-opt}. The program reads each observation in the historical waste dataset, calculates sales using Equation~\eqref{eq:sales}, and marks the day as either an exact demand observation or as a confirmed sell-out. It then uses MLE to estimate the Poisson means, first for each bread type across all days, and then for each bread/weekday combination. Those estimates represent the average daily demand for each group, which the model then uses to find the smallest orders that satisfy the 80\%, 90\%, and 95\% service levels.
+
+\subsection{Validating the Estimated Demand Distributions}
+
+We split the 245 dates chronologically: the first 171 dates (about 70\%) are used to estimate average demand and to choose orders, while the last 74 dates (about 30\%) are saved for out-of-sample testing. The test set contains 222 bread-day observations.
+
+To validate our estimated Poisson demand distributions, we ask how much probability they assigned to the outcomes in our held-out test data. For days with leftover bread, we calculate the probability that demand equals the number of units sold. For sold-out days, we calculate the probability that demand is at least the quantity ordered. We then take the logarithm of each probability and calculate their average. This average log-likelihood gives us a measure of how well the estimated distributions fit the test data, with higher values indicating a better fit. We also compare the predicted percentage of sellout days with the actual percentage observed in the test data.
+
+\subsection{Checking how much the estimates could change}
+
+We use a bootstrap sensitivity analysis to assess how much the estimated means and recommended orders depend on the training sample. For each bread type, we draw 200 resamples of 171 training observations with replacement, estimate the demand model again, and recalculate the optimal order quantities. The resulting ranges show how much our estimated average demand and recommended order quantities vary across the 200 samples, helping us assess how reliable our estimates and recommendations are given the training data.
+
+\subsection{Monte Carlo simulation of ordering strategies}
+
+We use Monte Carlo simulation to compare the three ordering strategies under uncertain future demand. First, we use the estimated weekday-specific Poisson distributions to generate 20,000 possible weeks of demand for each bread type. Each simulated week contains all seven weekdays. We choose weekday-specific distributions for the demand scenarios so that the comparison allows demand to vary across the week.
+
+For each generated demand outcome, we apply the current order, the optimized fixed order, and the optimized weekday order. All three strategies face exactly the same demand outcomes, which makes their results directly comparable. We calculate the bread left over, unmet demand, and whether the order meets all demand. Averaging over 20,000 weeks gives estimated weekly waste, unmet demand, cycle service level, fill rate, and wholesale waste cost for each strategy.
+
+The simulation uses the fitted Poisson distributions to generate new demand outcomes. Monte Carlo results therefore describe predicted performance under our fitted distributions, not recorded business outcomes.
+
+\section{Results}
+
+\subsection{Findings from the supplied waste reports}
+
+The dataset covers 245 days from April 1 to December 1, 2026~\cite{reports}. Across this period, the dataset contains 472 wasted bread units: 153 Rustic Baguettes, 239 Demi Baguettes, and 80 Como Loaves. Demi Baguettes accounted for the largest number of wasted units, while Rustic Baguettes contributed the highest waste cost because of their higher price per unit. These results provide a baseline for comparing the current ordering strategy with our two optimized strategies.
+
+\subsection{Estimated demand and validation}
+
+Table~\ref{tab:fixed} reports the fitted mean daily demand for each bread type when weekdays are pooled. At an 80\% service target, the fixed model selects four Rustic Baguettes, eleven Demi Baguettes, and two Como Loaves per day. These quantities generally exceed the original orders because the censored model allows demand to be higher than the sales recorded on stockout days.
+
+\begin{table}[htbp]
+\centering
+\caption{Estimated demand and fixed orders from 171 training dates.}
+\label{tab:fixed}
+\begin{tabular}{lrrr}
+\toprule
+Bread & Current order & Estimated $\widehat\lambda_b$ & Fixed order at 80\% \\
+\midrule
+Rustic & 3 & 3.055 & 4 \\
+Demi & 8 & 8.440 & 11 \\
+Como & 1 & 1.031 & 2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:validation} compares predictions with the 74 held-out dates. The pooled model under-predicts sell-out frequency for each bread type. The pooled model also achieves a higher average test log-likelihood for all three breads than the weekday model, suggesting that the additional weekday detail does not improve held-out predictive fit in this experiment. Neither model perfectly predicts the observed stockout rates.
+
+\begin{table}[htbp]
+\centering
+\caption{Validation on the test dates. A higher log score (closer to zero) is better.}
+\label{tab:validation}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Bread & Observed sellouts & Fixed prediction & Fixed log score & Weekday log score \\
+\midrule
+Rustic & 71.6\% & 58.9\% & $-0.997$ & $-1.030$ \\
+Demi & 63.5\% & 60.7\% & $-1.439$ & $-1.465$ \\
+Como & 74.3\% & 64.3\% & $-0.593$ & $-0.681$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Recommended quantities}
+
+At the 80\% target, the fixed model recommends a daily schedule of four Rustic, eleven Demi, and two Como. Table~\ref{tab:weekday} shows the weekday-specific schedule. For example, the fitted demand patterns lead to three Rustic Baguettes on Wednesdays but six on Thursdays. This flexibility is the principal advantage of weekday optimization, although the estimates for individual weekdays are based on fewer observations.
+
+\begin{table}[htbp]
+\centering
+\caption{Weekday-specific orders at the 80\% target, based on the training data.}
+\label{tab:weekday}
+\begin{tabular}{lrrr}
+\toprule
+Weekday & Rustic & Demi & Como \\
+\midrule
+Monday & 5 & 10 & 1 \\
+Tuesday & 5 & 11 & 1 \\
+Wednesday & 3 & 11 & 3 \\
+Thursday & 6 & 12 & 3 \\
+Friday & 6 & 11 & 3 \\
+Saturday & 4 & 12 & 2 \\
+Sunday & 4 & 9 & 2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{figure_1_validation.png}
+\caption{Observed and predicted sellout percentages on 74 held-out dates.}
+\label{fig:validation}
+\end{figure}
+
+\subsection{Comparing the three strategies}
+
+Table~\ref{tab:monte-carlo} reports the average weekly results from 20,000 Monte Carlo weeks. These are averages of possible future outcomes under the fitted weekday Poisson distributions. Waste cost uses the wholesale prices from the supplier invoice~\cite{invoice}.
+
+\begin{table}[htbp]
+\centering
+\caption{Monte Carlo averages over 20,000 possible weeks. Weekly waste and unmet demand are in bread units.}
+\label{tab:monte-carlo}
+\scriptsize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{clrrrrr}
+\toprule
+Target & Strategy & Waste/wk & Unmet/wk & Service & Fill rate & Waste cost/wk \\
+\midrule
+80\% & Current & 13.7 & 19.8 & 60.3\% & 78.0\% & \$26.6 \\
+ & Fixed & 36.2 & 7.3 & 82.5\% & 91.9\% & \$66.7 \\
+ & Weekday & 39.0 & 5.1 & 87.1\% & 94.3\% & \$75.6 \\
+\addlinespace
+90\% & Current & 13.7 & 19.8 & 60.3\% & 78.0\% & \$26.6 \\
+ & Fixed & 47.5 & 4.5 & 88.2\% & 95.0\% & \$85.7 \\
+ & Weekday & 53.5 & 2.6 & 92.8\% & 97.1\% & \$100.5 \\
+\addlinespace
+95\% & Current & 13.7 & 19.8 & 60.3\% & 78.0\% & \$26.6 \\
+ & Fixed & 66.0 & 2.1 & 94.5\% & 97.7\% & \$128.0 \\
+ & Weekday & 73.9 & 1.0 & 97.2\% & 98.9\% & \$143.9 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+At the 80\% service target, fixed ordering averages 36.2 wasted units per week compared with 39.0 for weekday ordering. Fixed ordering therefore produces about 2.8 fewer wasted units, or 7.2\% less waste, with approximately \$9.0 less weekly waste cost. The weekday policy, however, provides higher service (87.1\% versus 82.5\%) and leaves less demand unmet (5.1 versus 7.3 units per week), so neither optimized policy improves every measure at once.
+
+Current ordering averages only 13.7 wasted units per week, but it also leaves 19.8 units of demand unmet and satisfies all demand on only 60.3\% of bread-days. It has less waste mainly because it orders less bread, not because it meets the service requirements more efficiently. Both optimized policies increase availability by keeping more inventory.
+
+At the 90\% and 95\% targets, weekday ordering produces more waste than fixed ordering, although it also leaves less demand unmet and provides higher service. The weekday policy is therefore not always the better choice. The 90\% fixed policy only reaches 88.2\% service in the Monte Carlo results because its orders were chosen under the pooled distribution, while the simulation allowed demand to vary by weekday. While this does not mean the order quantity was optimized incorrectly, it shows why performance should be checked under demand patterns beyond those used to choose the fixed orders.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.82\linewidth]{figure_2_policy.png}
+\caption{Average weekly waste and cycle service level from 20,000 Monte Carlo weeks. Each point represents one ordering strategy and service target.}
+\label{fig:policy}
+\end{figure}
+
+\subsection{Sensitivity to the demand estimate}
+
+Table~\ref{tab:sensitivity} summarizes the sensitivity of 80\% fixed orders to uncertainty in the estimated mean demand. The bootstrap ranges imply that the Rustic order could be four or five units, depending on the fitted parameter. Small changes in estimated demand can move a whole-number order across a service threshold, so the recommendation should not be treated as exact.
+
+\begin{table}[htbp]
+\centering
+\caption{How the 80\% fixed orders change across approximate 95\% bootstrap ranges from training data.}
+\label{tab:sensitivity}
+\begin{tabular}{lrrr}
+\toprule
+Bread & Estimated $\widehat\lambda_b$ & Range for $\widehat\lambda_b$ & 80\% order range \\
+\midrule
+Rustic & 3.055 & [2.786, 3.384] & 4--5 \\
+Demi & 8.440 & [7.927, 8.928] & 10--11 \\
+Como & 1.031 & [0.851, 1.250] & 2--2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion and Limitations}
+
+A central finding is how important it is to treat sell-out records carefully, since censored demand is often not representative of true demand. When demand is capped by available inventory, treating sales as exact demand creates an overly optimistic picture of the current schedule's service level. Censored maximum likelihood uses the fact that demand reached at least the available stock without assuming that it stopped there. This leads to the model recommending higher ordering quantities than the ones currently in place.
+
+The Monte Carlo comparison shows a clear trade-off between waste and availability. Under our fitted distributions, the current schedule wastes the least bread but leaves more customer demand unmet. Higher service targets require larger orders and usually more waste. Weekday-specific ordering provides higher service and less unmet demand than fixed ordering, but produces more expected waste at all three reported targets. Its extra flexibility is useful only if weekday demand patterns are estimated reliably and the benefit is large enough to justify the manager's extra planning effort.
+
+The two evaluation methods answer different questions. Held-out validation checks whether the fitted Poisson distributions predict observed sales and sellouts. Monte Carlo simulation uses those fitted distributions to compare possible outcomes under different ordering strategies. A policy can perform well in the Monte Carlo study even if the underlying demand estimates are inaccurate, a reason why we tested the distributions before.
+
+The waste records used span eight months, and the training dataset consists of 171 days. For the weekday strategy, this leaves 24--25 observations per bread type/weekday combination. This is a considerable limitation because the weekday model estimates 21 separate demand distributions using relatively few observations for each. Our approach also assumes independent Poisson demand within modeled groups; it does not explicitly account for holidays, seasonal effects, weather, or customers substituting between breads.
+
+\section{Conclusion}
+
+Our project initially set out to minimize food waste at Pasta \& Co. with an optimized bread ordering schedule. After expanding the historical dataset and accounting for censored demand, however, our findings revealed a different problem: under the estimated demand distributions, Pasta \& Co. appears to be under-ordering relative to customer demand. Although the current strategy produces the least waste, its high frequency of sellouts suggests that low waste alone is not necessarily evidence of an effective ordering strategy.
+
+The Monte Carlo simulation illustrates this trade-off. The current strategy produces approximately 13.7 wasted units per week but leaves 19.8 units of demand unmet, with a cycle service level of 60.3\% and a fill rate of 78.0\%. At the 80\% target, the optimized fixed schedule reduces unmet demand to 7.3 units, a reduction of approximately 63\%, while increasing expected waste to 36.2 units. The weekday-specific schedule further reduces unmet demand to 5.1 units and provides higher service, but produces 2.8 more wasted units per week than the fixed schedule. More generally, fixed ordering produces less expected waste at all three service targets, while weekday-specific ordering provides higher service and less unmet demand. Higher targets improve availability further, but require substantially more inventory for progressively smaller reductions in unmet demand.
+
+The financial implications may differ from the physical-waste comparison. At the 80\% target, the optimized fixed schedule increases expected weekly waste costs by approximately \$40.10 while satisfying an additional 12.5 units of demand. If the average gross profit on these additional sales exceeds approximately \$3.21 per unit, the added sales would offset the increased waste cost. A strategy that creates more physical waste could therefore still be more profitable, although evaluating profitability directly would require retail-price data and an explicit cost for unmet demand.
+
+Considering the results collectively, we recommend the optimized fixed schedule at the 80\% service target as a reasonable starting point for Pasta \& Co. It substantially improves product availability while retaining a simple ordering process and limiting additional waste relative to the other optimized schedules. The appropriate strategy ultimately depends on how the store values waste reduction, customer satisfaction, availability, and profitability; a higher target or weekday-specific schedule may be justified if availability is the greater priority.
+
+Future data collection should record when products sell out, customer requests for unavailable products, changes in daily orders, and seasonal fluctuations. These records would improve estimates of unmet demand and help determine whether weekday-specific ordering becomes worthwhile with more data. Ultimately, the project's central finding is that Pasta \& Co.'s challenge is not simply ordering too much bread, but balancing food waste against uncertain customer demand.
+
+\section{Acknowledgments}
+
+We thank Analise Backus and Pasta \& Co. University Village for supplying waste reports, supplier information, and an explanation of the ordering process, and Professor Sara Billey for project feedback. OpenAI's ChatGPT helped with writing and editing, code drafting, and organizing the computational experiment.
+
+\begin{thebibliography}{9}
+\bibitem{choi} T.-M. Choi, ed. \emph{Handbook of Newsvendor Problems: Models, Extensions and Applications}. Springer, 2012. \url{https://doi.org/10.1007/978-1-4614-3600-3}.
+\bibitem{huber} J. Huber, S. Müller, M. Fleischmann, and H. Stuckenschmidt. ``A data-driven newsvendor problem: From data to decision.'' \emph{European Journal of Operational Research} 278(3), 904--915, 2019. \url{https://doi.org/10.1016/j.ejor.2019.04.043}.
+\bibitem{censored} J. B. B. Clausen and C. Larsen. ``Using an iterative procedure of maximum likelihood estimations to solve the newsvendor problem with censored demand.'' \emph{Omega} 133, Article 103273, 2025. \url{https://doi.org/10.1016/j.omega.2024.103273}.
+\bibitem{scipy-poisson} SciPy. \texttt{scipy.stats.poisson} documentation. \url{https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.poisson.html}.
+\bibitem{scipy-opt} SciPy. \texttt{scipy.optimize.minimize\_scalar} documentation. \url{https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize_scalar.html}.
+\bibitem{reports} Pasta \& Co. University Village. Waste History Reports, April 1--December 1, 2026. Internal records supplied to the student team.
+\bibitem{invoice} Grand Central Bakery, Invoice, October 18, 2026, supplied by Pasta \& Co.
+\end{thebibliography}
+
+\section*{Project Repository}
+The dataset, analysis code, and supporting project files are available at
+\url{https://github.com/Choster123/Math381Project}.
+
+\end{document}

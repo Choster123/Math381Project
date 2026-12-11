@@ -1,0 +1,108 @@
+paper_section,claim,paper_value,computed_value,difference,tolerance,status,note
+2.2,date count,245.0,245.0,0.0,0.0,PASS,
+5.1,total waste,472.0,472.0,0.0,0.0,PASS,
+5.1,Rustic waste,153.0,153.0,0.0,0.0,PASS,
+5.1,Demi waste,239.0,239.0,0.0,0.0,PASS,
+5.1,Como waste,80.0,80.0,0.0,0.0,PASS,
+4.2,training dates,171.0,171.0,0.0,0.0,PASS,
+4.2,test dates,74.0,74.0,0.0,0.0,PASS,
+4.2,test bread-day observations,222.0,222.0,0.0,0.0,PASS,
+Table 3,Rustic pooled lambda,3.055,3.0545870534795707,-0.0004129465204294469,0.0005,PASS,
+Table 3,Rustic fixed 80% order,4.0,4.0,0.0,0.0,PASS,
+Table 3,Demi pooled lambda,8.44,8.439784356846765,-0.00021564315323452377,0.0005,PASS,
+Table 3,Demi fixed 80% order,11.0,11.0,0.0,0.0,PASS,
+Table 3,Como pooled lambda,1.031,1.0307896766811269,-0.00021032331887305133,0.0005,PASS,
+Table 3,Como fixed 80% order,2.0,2.0,0.0,0.0,PASS,
+Table 4,Rustic observed sellouts pct,71.6,71.62162162162163,0.021621621621633835,0.05,PASS,
+Table 4,Rustic fixed prediction pct,58.9,58.89277888630271,-0.0072211136972910595,0.05,PASS,
+Table 4,Rustic fixed log score,-0.997,-0.9968055841857977,0.00019441581420232001,0.0005,PASS,
+Table 4,Rustic weekday log score,-1.03,-1.0303015305654832,-0.0003015305654832101,0.0005,PASS,
+Table 4,Demi observed sellouts pct,63.5,63.51351351351351,0.013513513513508713,0.05,PASS,
+Table 4,Demi fixed prediction pct,60.7,60.656874418294926,-0.043125581705076854,0.05,PASS,
+Table 4,Demi fixed log score,-1.439,-1.4385215380525285,0.00047846194747158677,0.0005,PASS,
+Table 4,Demi weekday log score,-1.465,-1.4652181180153208,-0.00021811801532067854,0.0005,PASS,
+Table 4,Como observed sellouts pct,74.3,74.32432432432432,0.02432432432432563,0.05,PASS,
+Table 4,Como fixed prediction pct,64.3,64.32748482190556,0.027484821905559897,0.05,PASS,
+Table 4,Como fixed log score,-0.593,-0.5925686462604806,0.00043135373951941336,0.0005,PASS,
+Table 4,Como weekday log score,-0.681,-0.680602346116571,0.00039765388342904995,0.0005,PASS,
+Table 5,Rustic Monday 80% order,5.0,5.0,0.0,0.0,PASS,
+Table 5,Rustic Tuesday 80% order,5.0,5.0,0.0,0.0,PASS,
+Table 5,Rustic Wednesday 80% order,3.0,3.0,0.0,0.0,PASS,
+Table 5,Rustic Thursday 80% order,6.0,6.0,0.0,0.0,PASS,
+Table 5,Rustic Friday 80% order,6.0,6.0,0.0,0.0,PASS,
+Table 5,Rustic Saturday 80% order,4.0,4.0,0.0,0.0,PASS,
+Table 5,Rustic Sunday 80% order,4.0,4.0,0.0,0.0,PASS,
+Table 5,Demi Monday 80% order,10.0,10.0,0.0,0.0,PASS,
+Table 5,Demi Tuesday 80% order,11.0,11.0,0.0,0.0,PASS,
+Table 5,Demi Wednesday 80% order,11.0,11.0,0.0,0.0,PASS,
+Table 5,Demi Thursday 80% order,12.0,12.0,0.0,0.0,PASS,
+Table 5,Demi Friday 80% order,11.0,11.0,0.0,0.0,PASS,
+Table 5,Demi Saturday 80% order,12.0,12.0,0.0,0.0,PASS,
+Table 5,Demi Sunday 80% order,9.0,9.0,0.0,0.0,PASS,
+Table 5,Como Monday 80% order,1.0,1.0,0.0,0.0,PASS,
+Table 5,Como Tuesday 80% order,1.0,1.0,0.0,0.0,PASS,
+Table 5,Como Wednesday 80% order,3.0,3.0,0.0,0.0,PASS,
+Table 5,Como Thursday 80% order,3.0,3.0,0.0,0.0,PASS,
+Table 5,Como Friday 80% order,3.0,3.0,0.0,0.0,PASS,
+Table 5,Como Saturday 80% order,2.0,2.0,0.0,0.0,PASS,
+Table 5,Como Sunday 80% order,2.0,2.0,0.0,0.0,PASS,
+Table 6,80% Current waste/wk,13.7,13.74705,0.04705000000000048,0.09602364740478278,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,80% Current unmet/wk,19.8,19.81855,0.018549999999997624,0.14181650908828453,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,80% Current service pct,60.3,60.28738095238096,-0.012619047619040202,0.21317594900686154,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,80% Current fill rate pct,78.0,77.99686915394992,-0.0031308460500838464,0.11490250579439804,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,80% Current waste cost/wk,26.6,26.583402500000002,-0.0165974999999996,0.16446209237568588,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,80% Fixed waste/wk,36.2,36.24345,0.04344999999999999,0.15106276159852267,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,80% Fixed unmet/wk,7.3,7.31495,0.014949999999999797,0.08774733844194467,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,80% Fixed service pct,82.5,82.49714285714286,-0.0028571428571382285,0.16681594999872484,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,80% Fixed fill rate pct,91.9,91.87872967586863,-0.02127032413137897,0.08314877886683199,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,80% Fixed waste cost/wk,66.7,66.67761850000001,-0.022381499999994503,0.2492014027157789,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,80% Weekday waste/wk,39.0,39.04825,0.04825000000000301,0.15844759434552072,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,80% Weekday unmet/wk,5.1,5.11975,0.019750000000000156,0.07503729740385832,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,80% Weekday service pct,87.1,87.09476190476191,-0.005238095238084384,0.15224415017005355,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,80% Weekday fill rate pct,94.3,94.31590458691151,0.015904586911517526,0.07241059148342027,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,80% Weekday waste cost/wk,75.6,75.6456865,0.045686500000002184,0.2833898969319605,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,90% Current waste/wk,13.7,13.74705,0.04705000000000048,0.09602364740478278,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,90% Current unmet/wk,19.8,19.81855,0.018549999999997624,0.14181650908828453,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,90% Current service pct,60.3,60.28738095238096,-0.012619047619040202,0.21317594900686154,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,90% Current fill rate pct,78.0,77.99686915394992,-0.0031308460500838464,0.11490250579439804,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,90% Current waste cost/wk,26.6,26.583402500000002,-0.0165974999999996,0.16446209237568588,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,90% Fixed waste/wk,47.5,47.46495,-0.03504999999999825,0.16654763306507533,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,90% Fixed unmet/wk,4.5,4.53645,0.036450000000000315,0.06856327132644525,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,90% Fixed service pct,88.2,88.17880952380952,-0.02119047619048331,0.14489950343022268,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,90% Fixed fill rate pct,95.0,94.96350121847644,-0.03649878152356223,0.06720050104177212,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,90% Fixed waste cost/wk,85.7,85.6715975,-0.028402499999998554,0.277593873437934,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,90% Weekday waste/wk,53.5,53.545,0.045000000000001705,0.17635564582879332,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,90% Weekday unmet/wk,2.6,2.6165,0.016499999999999737,0.05230821441193294,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,90% Weekday service pct,92.8,92.76619047619047,-0.03380952380952351,0.1193522051748398,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,90% Weekday fill rate pct,97.1,97.09508557090756,-0.0049144290924374445,0.05206690384447507,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,90% Weekday waste cost/wk,100.5,100.48160600000001,-0.018393999999986477,0.31045003034371055,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,95% Current waste/wk,13.7,13.74705,0.04705000000000048,0.09602364740478278,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,95% Current unmet/wk,19.8,19.81855,0.018549999999997624,0.14181650908828453,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,95% Current service pct,60.3,60.28738095238096,-0.012619047619040202,0.21317594900686154,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,95% Current fill rate pct,78.0,77.99686915394992,-0.0031308460500838464,0.11490250579439804,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,95% Current waste cost/wk,26.6,26.583402500000002,-0.0165974999999996,0.16446209237568588,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,95% Fixed waste/wk,66.0,65.9825,-0.017499999999998295,0.18084144261996044,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,95% Fixed unmet/wk,2.1,2.054,-0.04600000000000026,0.05,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,95% Fixed service pct,94.5,94.53666666666666,0.03666666666666174,0.10373413022329023,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,95% Fixed fill rate pct,97.7,97.71958943728039,0.019589437280387756,0.05,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,95% Fixed waste cost/wk,128.0,128.047501,0.04750100000001112,0.31754967848458737,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,95% Weekday waste/wk,73.9,73.9292,0.02919999999998879,0.18881937652118091,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,95% Weekday unmet/wk,1.0,1.0007,0.0006999999999999229,0.05,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,95% Weekday service pct,97.2,97.1652380952381,-0.03476190476190766,0.07680128163395807,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,95% Weekday fill rate pct,98.9,98.88899374385905,-0.01100625614095918,0.05,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 6,95% Weekday waste cost/wk,143.9,143.949172,0.04917199999999866,0.3386150946422843,PASS,Tolerance is the larger of rounding allowance and three Monte Carlo standard errors.
+Table 7,Rustic lambda estimate,3.055,3.0545870534795707,-0.0004129465204294469,0.0005,PASS,
+Table 7,Rustic lambda CI low,2.786,2.7858535984297457,-0.00014640157025436196,0.0005,PASS,
+Table 7,Rustic lambda CI high,3.384,3.3840323264444847,3.232644448480926e-05,0.0005,PASS,
+Table 7,Rustic 80% order range low,4.0,4.0,0.0,0.0,PASS,
+Table 7,Rustic 80% order range high,5.0,5.0,0.0,0.0,PASS,
+Table 7,Demi lambda estimate,8.44,8.439784356846765,-0.00021564315323452377,0.0005,PASS,
+Table 7,Demi lambda CI low,7.927,7.927075486423914,7.548642391430604e-05,0.0005,PASS,
+Table 7,Demi lambda CI high,8.928,8.927619968444088,-0.00038003155591326276,0.0005,PASS,
+Table 7,Demi 80% order range low,10.0,10.0,0.0,0.0,PASS,
+Table 7,Demi 80% order range high,11.0,11.0,0.0,0.0,PASS,
+Table 7,Como lambda estimate,1.031,1.0307896766811269,-0.00021032331887305133,0.0005,PASS,
+Table 7,Como lambda CI low,0.851,0.8512041188307957,0.0002041188307957409,0.0005,PASS,
+Table 7,Como lambda CI high,1.25,1.2498432478850068,-0.0001567521149932194,0.0005,PASS,
+Table 7,Como 80% order range low,2.0,2.0,0.0,0.0,PASS,
+Table 7,Como 80% order range high,2.0,2.0,0.0,0.0,PASS,
